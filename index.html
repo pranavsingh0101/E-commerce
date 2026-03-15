@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kapda King 👑 | Full Master Panel</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root { --gold: #FFD700; --dark: #050505; --card: #111; --text: #fff; }
+        body { background: var(--dark); color: var(--text); font-family: 'Poppins', sans-serif; margin: 0; }
+
+        /* INTRO */
+        #intro { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: flex; align-items: center; justify-content: center; z-index: 10000; animation: fadeOut 1s ease 1s forwards; }
+        @keyframes fadeOut { 0% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+
+        nav { display: flex; justify-content: space-between; padding: 15px 5%; background: #000; border-bottom: 2px solid var(--gold); position: sticky; top: 0; z-index: 1000; align-items: center; }
+        .logo { font-size: 24px; font-weight: 900; color: var(--gold); cursor: pointer; text-decoration: none; }
+
+        .container { padding: 30px 5% 100px 5%; }
+        .hidden { display: none !important; }
+        .btn-gold { background: var(--gold); color: #000; border: none; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.3s; }
+
+        /* NAVIGATION TABS */
+        .sidebar-nav { background: #111; padding: 10px 5%; border-bottom: 1px solid #333; display: flex; gap: 10px; overflow-x: auto; position: sticky; top: 60px; z-index: 999; }
+        .tab-btn { background: transparent; color: #888; border: none; padding: 10px 15px; cursor: pointer; font-weight: bold; white-space: nowrap; }
+        .tab-btn.active { color: var(--gold); border-bottom: 2px solid var(--gold); }
+
+        /* GRID & CARDS */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+        .card { background: var(--card); border-radius: 12px; border: 1px solid #222; overflow: hidden; text-align: center; padding-bottom: 15px; }
+        .p-img { width: 100%; height: 230px; object-fit: cover; }
+
+        input, select { width: 100%; padding: 12px; margin: 10px 0; background: #222; border: 1px solid #444; color: #fff; border-radius: 8px; box-sizing: border-box; }
+        table { width: 100%; border-collapse: collapse; background: #111; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #222; }
+        th { color: var(--gold); }
+
+        /* MODALS */
+        .modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); display:flex; align-items:center; justify-content:center; z-index:5000; }
+        .modal-card { background:#111; padding:25px; border-radius:20px; border:1px solid var(--gold); text-align:center; width:300px; }
+    </style>
+</head>
+<body>
+
+<div id="intro"><div style="font-size:30px;font-weight:900;color:var(--gold);">KAPDA KING 👑</div></div>
+
+<nav>
+    <a class="logo" onclick="location.reload()">KAPDA KING 👑</a>
+    <button id="logout-btn" class="hidden btn-gold" style="width:auto" onclick="logout()">Logout</button>
+</nav>
+
+<div id="otp-modal" class="modal-overlay hidden">
+    <div class="modal-card"><h3>OTP: 1234</h3><input type="number" id="otp-in" placeholder="Enter OTP"><button class="btn-gold" onclick="verifySignupOTP()">Verify</button></div>
+</div>
+<div id="forgot-modal" class="modal-overlay hidden">
+    <div class="modal-card"><h3>Reset</h3><input id="f-id" placeholder="Phone"><button class="btn-gold" onclick="sendForgotOTP()">Send OTP</button>
+    <div id="f-step2" class="hidden"><input id="f-otp" placeholder="1234"><input id="f-pass" placeholder="New Pass"><button class="btn-gold" onclick="resetPassword()">Reset</button></div>
+    <button onclick="document.getElementById('forgot-modal').classList.add('hidden')" style="background:none;color:#777;border:none;margin-top:10px;">Cancel</button></div>
+</div>
+
+<div id="admin-navbar" class="sidebar-nav hidden">
+    <button class="tab-btn active" onclick="switchTab('adm', 'analysis', this)">Analysis</button>
+    <button class="tab-btn" onclick="switchTab('adm', 'add', this)">Add Product</button>
+    <button class="tab-btn" onclick="switchTab('adm', 'stock', this)">Stock</button>
+    <button class="tab-btn" onclick="switchTab('adm', 'orders', this)">Orders</button>
+    <button class="tab-btn" onclick="switchTab('adm', 'bank', this)">Bank</button>
+    <button class="tab-btn" onclick="switchTab('adm', 'details', this)">Admin Profile</button>
+</div>
+
+<div id="user-navbar" class="sidebar-nav hidden">
+    <button class="tab-btn active" onclick="switchTab('usr', 'shop', this)">Shop</button>
+    <button class="tab-btn" onclick="switchTab('usr', 'orders', this)">My Orders</button>
+    <button class="tab-btn" onclick="switchTab('usr', 'bag', this)">My Bag</button>
+    <button class="tab-btn" onclick="switchTab('usr', 'wish', this)">Wishlist</button>
+    <button class="tab-btn" onclick="switchTab('usr', 'account', this)">Account</button>
+</div>
+
+<div class="container">
+    <div id="auth-view">
+        <div class="modal-card" style="margin:auto; width:100%; max-width:350px;">
+            <h2 id="auth-h">Login</h2>
+            <div id="signup-fields" class="hidden"><input id="reg-name" placeholder="Full Name"></div>
+            <input id="auth-id" placeholder="Phone Number">
+            <input type="password" id="auth-ps" placeholder="Password">
+            <button class="btn-gold" onclick="handleAuth()">Continue</button>
+            <p onclick="document.getElementById('forgot-modal').classList.remove('hidden')" style="font-size:12px;color:#888;cursor:pointer;margin-top:10px;">Forgot Password?</p>
+            <p onclick="toggleAuth()" id="toggle-t" style="font-size:12px;color:var(--gold);cursor:pointer;margin-top:15px;">New User? Signup</p>
+        </div>
+    </div>
+
+    <div id="admin-view" class="hidden">
+        <div id="adm-analysis" class="adm-sec"><h3>Revenue</h3><canvas id="salesChart" height="150"></canvas></div>
+        <div id="adm-add" class="adm-sec hidden"><h3>Add Product</h3><input id="p-n" placeholder="Name"><input id="p-p" placeholder="Price"><input id="p-i" placeholder="Image URL"><button class="btn-gold" onclick="addProduct()">Publish</button></div>
+        <div id="adm-stock" class="adm-sec hidden"><div id="admin-grid" class="grid"></div></div>
+        <div id="adm-orders" class="adm-sec hidden"><h3>All Orders</h3><table><thead><tr><th>Date</th><th>User</th><th>Item</th><th>Price</th></tr></thead><tbody id="adm-ord-list"></tbody></table></div>
+        <div id="adm-bank" class="adm-sec hidden"><h3>Settlement</h3><input id="adm-upi" placeholder="UPI ID"><button class="btn-gold" onclick="alert('Saved')">Save</button></div>
+        <div id="adm-details" class="adm-sec hidden"><h3>Admin Profile</h3><p>Name: Sharma Ji</p><p>Phone: 8002862706</p></div>
+    </div>
+
+    <div id="user-view" class="hidden">
+        <div id="usr-shop" class="usr-sec"><div id="user-grid" class="grid"></div></div>
+        <div id="usr-orders" class="usr-sec hidden"><h3>My Orders</h3><div id="my-ord-list"></div></div>
+        <div id="usr-bag" class="usr-sec hidden"><h3>My Bag</h3><div id="bag-list" class="grid"></div></div>
+        <div id="usr-wish" class="usr-sec hidden"><h3>Wishlist</h3><div id="wish-list" class="grid"></div></div>
+        <div id="usr-account" class="usr-sec hidden">
+            <h3>Account Settings</h3>
+            <p id="u-prof-name"></p>
+            <input id="u-addr" placeholder="Address"><button class="btn-gold" onclick="saveUserMeta()">Save Address</button>
+            <input id="u-bank" placeholder="Bank Info"><button class="btn-gold" onclick="saveUserMeta()">Save Bank</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let mode = 'login', tempUser = null;
+    let currentUser = JSON.parse(localStorage.getItem('kk_session'));
+    let inventory = JSON.parse(localStorage.getItem('kk_inv')) || [];
+    let orders = JSON.parse(localStorage.getItem('kk_orders')) || [];
+    let users = JSON.parse(localStorage.getItem('kk_users')) || [{id:'8002862706', pass:'Admin@2026', role:'admin', name:'Sharma'}];
+    let bag = JSON.parse(localStorage.getItem('kk_bag')) || [], wish = JSON.parse(localStorage.getItem('kk_wish')) || [];
+
+    window.toggleAuth = function() {
+        mode = (mode === 'login') ? 'signup' : 'login';
+        document.getElementById('auth-h').innerText = mode === 'login' ? 'Login' : 'Signup';
+        document.getElementById('signup-fields').classList.toggle('hidden', mode === 'login');
+    }
+
+    window.handleAuth = function() {
+        const id = document.getElementById('auth-id').value, ps = document.getElementById('auth-ps').value;
+        if(id === '8002862706' && ps === 'Admin@2026') {
+            localStorage.setItem('kk_session', JSON.stringify({id, role:'admin', name:'Admin'}));
+            location.reload(); return;
+        }
+        if(mode === 'login') {
+            const user = users.find(u => u.id === id && u.pass === ps);
+            if(user) { localStorage.setItem('kk_session', JSON.stringify(user)); location.reload(); }
+            else alert("Error!");
+        } else {
+            tempUser = {id, pass:ps, name:document.getElementById('reg-name').value, role:'user'};
+            document.getElementById('otp-modal').classList.remove('hidden');
+        }
+    }
+
+    window.verifySignupOTP = function() {
+        if(document.getElementById('otp-in').value === '1234') {
+            users.push(tempUser); localStorage.setItem('kk_users', JSON.stringify(users));
+            alert("Done!"); location.reload();
+        }
+    }
+
+    window.switchTab = function(role, tab, btn) {
+        document.querySelectorAll(`.${role}-sec`).forEach(s => s.classList.add('hidden'));
+        document.getElementById(`${role}-${tab}`).classList.remove('hidden');
+        document.querySelectorAll(`#${role === 'adm' ? 'admin' : 'user'}-navbar .tab-btn`).forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if(tab === 'stock') renderAdminStock();
+        if(tab === 'orders' && role === 'adm') renderAdminOrders();
+        if(tab === 'orders' && role === 'usr') renderUserOrders();
+        if(tab === 'bag') renderBag();
+        if(tab === 'wish') renderWish();
+    }
+
+    window.addProduct = function() {
+        inventory.push({name:document.getElementById('p-n').value, price:document.getElementById('p-p').value, img:document.getElementById('p-i').value});
+        localStorage.setItem('kk_inv', JSON.stringify(inventory)); location.reload();
+    }
+
+    function renderAdminStock() {
+        document.getElementById('admin-grid').innerHTML = inventory.map((p,i) => `<div class="card"><img src="${p.img}" class="p-img"><h4>${p.name}</h4><button class="btn-gold" style="background:red;color:white" onclick="inventory.splice(${i},1); localStorage.setItem('kk_inv', JSON.stringify(inventory)); renderAdminStock();">Delete</button></div>`).join('');
+    }
+
+    function renderAdminOrders() {
+        document.getElementById('adm-ord-list').innerHTML = orders.map(o => `<tr><td>${o.date}</td><td>${o.customer}</td><td>${o.product}</td><td>₹${o.price}</td></tr>`).join('');
+    }
+
+    window.renderUserShop = function() {
+        document.getElementById('user-grid').innerHTML = inventory.map((p,i) => `<div class="card"><img src="${p.img}" class="p-img"><h4>${p.name}</h4><p>₹${p.price}</p><button class="btn-gold" onclick="buyItem(${i})">Buy Now</button><button class="btn-gold" style="background:#222;color:white;margin-top:5px;" onclick="addToBag(${i})">Add Bag</button></div>`).join('');
+    }
+
+    window.buyItem = function(i) {
+        const p = inventory[i];
+        orders.unshift({customer:currentUser.name, product:p.name, price:p.price, date:new Date().toLocaleDateString()});
+        localStorage.setItem('kk_orders', JSON.stringify(orders)); alert("Ordered!");
+    }
+
+    window.addToBag = function(i) { bag.push(inventory[i]); localStorage.setItem('kk_bag', JSON.stringify(bag)); alert("Added!"); }
+
+    function renderUserOrders() {
+        document.getElementById('my-ord-list').innerHTML = orders.filter(o => o.customer === currentUser.name).map(o => `<div style="background:#222;padding:15px;margin-bottom:10px;border-radius:10px;">${o.product} - ₹${o.price}</div>`).join('') || "No orders.";
+    }
+
+    function renderBag() {
+        document.getElementById('bag-list').innerHTML = bag.map(p => `<div class="card"><img src="${p.img}" class="p-img"><h4>${p.name}</h4><p>₹${p.price}</p></div>`).join('') || "Bag Empty.";
+    }
+
+    window.logout = function() { localStorage.removeItem('kk_session'); location.reload(); }
+
+    if(currentUser) {
+        document.getElementById('auth-view').classList.add('hidden');
+        document.getElementById('logout-btn').classList.remove('hidden');
+        if(currentUser.role === 'admin') {
+            document.getElementById('admin-navbar').classList.remove('hidden');
+            document.getElementById('admin-view').classList.remove('hidden');
+            new Chart(document.getElementById('salesChart'), {type:'line', data:{labels:['Mon','Tue','Wed'], datasets:[{label:'Sales', data:[1200, 2500, 1800], borderColor:'gold'}]}});
+        } else {
+            document.getElementById('user-navbar').classList.remove('hidden');
+            document.getElementById('user-view').classList.remove('hidden');
+            document.getElementById('u-prof-name').innerText = "Account: " + currentUser.name;
+            renderUserShop();
+        }
+    }
+</script>
+</body>
+</html>
